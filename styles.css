@@ -1815,21 +1815,6 @@ img { max-width: 100%; display: block; }
 .admin-state { font-size: 12px; line-height: 1.45; color: var(--muted); }
 .admin-bar.is-admin .admin-state { color: #1c6b36; font-weight: 600; }
 
-.admin-form { display: flex; gap: 6px; margin: -4px 0 10px; }
-
-.admin-form input {
-  flex: 1;
-  min-width: 0;
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid #d8dce1;
-  border-radius: 6px;
-  font-size: 13px;
-  outline: none;
-}
-
-.admin-form input:focus { border-color: var(--ink); }
-
 .inquiry-write-btn { margin-bottom: 14px; }
 
 .inquiry-form {

@@ -434,28 +434,8 @@ function writeJSON(key, value) {
 const INQUIRY_KEY = 'sy_inquiries';
 const CHAT_KEY = 'sy_chats';
 const CHAT_TEXT_MAX = 500;
-const ADMIN_SESSION_KEY = 'sy_admin_session';
-/* 데모용 관리자 비밀번호. 실제 서비스에서는 Cloudflare Workers + D1 인증으로 교체 (README 참고) */
-const ADMIN_PASSWORD = 'admin1234';
-/* 이 카카오 계정(회원번호)으로 로그인하면 자동으로 관리자 모드가 된다. */
+/* 이 카카오 계정(회원번호)으로 로그인했을 때만 관리자가 된다. */
 const ADMIN_KAKAO_IDS = ['5194797990'];
-
-function readAdminSession() {
-  try {
-    return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
-  } catch (err) {
-    return false;
-  }
-}
-
-function writeAdminSession(on) {
-  try {
-    if (on) sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-    else sessionStorage.removeItem(ADMIN_SESSION_KEY);
-  } catch (err) {
-    /* 세션 저장이 막힌 브라우저에서는 이번 화면에만 유지 */
-  }
-}
 
 const heartIcon = (filled = false, size = '') => `<svg${size ? ` width="${size}" height="${size}"` : ''} viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" aria-hidden="true"><path d="M12 20.3S4.8 15.9 4.8 10.7A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.2 3.4c0 5.2-7.2 9.6-7.2 9.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
 
@@ -473,7 +453,6 @@ const state = {
   sort: 'latest',
   user: readJSON('sy_user', null),
   wishlist: new Set(readJSON('sy_wishlist', [])),
-  admin: readAdminSession(),
   custom: readJSON('sy_custom_listings', []).map((item) => ({
     ...item,
     image: item.image || CATEGORY_IMAGES[item.category] || CATEGORY_IMAGES[CAT.ETC]
@@ -559,10 +538,6 @@ const els = {
   inquiryError: $('#inquiry-error'),
   adminBar: $('#admin-bar'),
   adminState: $('#admin-state'),
-  adminToggle: $('#admin-toggle'),
-  adminForm: $('#admin-form'),
-  adminPassword: $('#admin-password'),
-  adminError: $('#admin-error'),
   toast: $('#toast')
 };
 
@@ -578,13 +553,9 @@ function isAdminUser() {
   return Boolean(state.user && isAdminKakaoId(state.user.id));
 }
 
-/* 관리자 계정으로 로그인했거나 새로고침으로 복원됐으면 관리자 모드를 켠다. */
+/* 관리자 계정으로 로그인한 상태면 문의 게시판을 바로 열람 상태로 그린다. */
 function syncAdminMode() {
   if (!isAdminUser()) return false;
-  if (!state.admin) {
-    state.admin = true;
-    writeAdminSession(true);
-  }
   renderInquiries();
   return true;
 }
@@ -1515,8 +1486,6 @@ function logoutUser() {
 
   state.user = null;
   try { localStorage.removeItem('sy_user'); } catch (err) { /* noop */ }
-  if (state.admin) setAdmin(false);
-
   renderHeader();
   renderInquiries();
   closeModal(els.chatModal);
@@ -2002,19 +1971,13 @@ function formatInquiryDate(ts) {
 }
 
 function renderInquiries() {
-  const admin = state.admin;
+  const admin = isAdminUser();
   const list = state.inquiries.slice().sort((a, b) => b.createdAt - a.createdAt);
 
   els.adminState.textContent = admin
-    ? (isAdminUser()
-      ? '관리자 모드 · 문의 제목과 내용이 모두 표시됩니다'
-      : '관리자 열람 중 · 문의 제목과 내용이 모두 표시됩니다')
-    : '일반 이용자 · 문의 내용은 관리자만 열람할 수 있습니다';
+    ? '관리자 모드 · 문의 제목과 내용이 모두 표시됩니다'
+    : '비밀글 보호 중 · 관리자 계정 로그인 시 열람 가능';
   els.adminBar.classList.toggle('is-admin', admin);
-  els.adminToggle.hidden = isAdminUser();
-  els.adminToggle.textContent = admin ? '관리자 로그아웃' : '관리자 확인';
-  els.adminForm.hidden = true;
-  els.adminError.hidden = true;
 
   if (!list.length) {
     els.inquiryList.innerHTML = '<li class="inquiry-empty">아직 등록된 문의가 없습니다.</li>';
@@ -2048,10 +2011,6 @@ function renderInquiries() {
 }
 
 function openInquiry() {
-  if (isAdminUser() && !state.admin) {
-    state.admin = true;
-    writeAdminSession(true);
-  }
   els.inquiryForm.hidden = true;
   els.inquiryError.hidden = true;
   els.inquiryWriteToggle.hidden = false;
@@ -2093,14 +2052,6 @@ function submitInquiry(event) {
   els.inquiryError.hidden = true;
   renderInquiries();
   toast('문의가 등록되었습니다. 관리자만 열람할 수 있습니다.');
-}
-
-function setAdmin(on) {
-  state.admin = on;
-  writeAdminSession(on);
-  els.adminPassword.value = '';
-  renderInquiries();
-  toast(on ? '관리자로 전환되었습니다. 문의 내용을 열람할 수 있습니다.' : '관리자 모드를 종료했습니다.');
 }
 
 /* ------------------------------------------------------------------ controls */
@@ -2313,30 +2264,6 @@ function init() {
   });
   els.inquiryForm.addEventListener('submit', submitInquiry);
 
-  els.adminToggle.addEventListener('click', () => {
-    if (state.admin) {
-      setAdmin(false);
-      return;
-    }
-    els.adminForm.hidden = !els.adminForm.hidden;
-    els.adminError.hidden = true;
-    if (!els.adminForm.hidden) els.adminPassword.focus();
-  });
-  els.adminForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (els.adminPassword.value === ADMIN_PASSWORD) {
-      setAdmin(true);
-      return;
-    }
-    els.adminError.textContent = '비밀번호가 맞지 않습니다.';
-    els.adminError.hidden = false;
-    els.adminPassword.select();
-  });
-  $('#admin-cancel').addEventListener('click', () => {
-    els.adminForm.hidden = true;
-    els.adminError.hidden = true;
-    els.adminPassword.value = '';
-  });
 
   /* chat */
   $('#chat-back').addEventListener('click', () => {
