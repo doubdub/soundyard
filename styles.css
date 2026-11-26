@@ -570,6 +570,18 @@ img { max-width: 100%; display: block; }
 
 .footer-strong { font-weight: 700; color: var(--ink-2); }
 
+.footer-biz {
+  margin-top: 26px;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--muted-2);
+}
+
+.footer-biz a { color: inherit; }
+.footer-biz a:hover { text-decoration: underline; }
+
+.footer-biz + .footer-bottom { margin-top: 16px; }
+
 .footer-bottom {
   margin-top: 30px;
   padding-top: 18px;
