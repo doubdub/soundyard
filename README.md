@@ -77,6 +77,8 @@ const KAKAO_CONFIG = {
 
 현재 배포본 `app.js`에는 사운드야드 카카오 앱(앱 ID `1657991`)의 JavaScript 키·REST API 키가 입력되어 있어 실제 카카오 로그인으로 동작합니다. 키를 비우면 데모로 돌아갑니다.
 
+배포 주소는 **`https://soundyard.co.kr/`**(커스텀 도메인, `CNAME` 파일)이고 `www.soundyard.co.kr`은 메인 주소로 넘어갑니다. 예전 `https://doubdub.github.io/soundyard/`도 커스텀 도메인으로 리다이렉트됩니다.
+
 `jsKey`가 비어 있으면 예전처럼 `사운드러버` 데모 계정으로 로그인하고, 콘솔에 `카카오 로그인: 데모 모드`와 로그인 모달에 "데모 모드" 안내가 남습니다. `jsKey`를 채우면 `Kakao.init()`으로 SDK를 초기화하고 `카카오로 시작하기`가 실제 인가 화면으로 이동합니다.
 
 ### 동작 방식 (백엔드 없이 정적 페이지)
@@ -96,8 +98,8 @@ Kakao JS SDK v2에는 v1의 `Kakao.Auth.login()`이 없고 토큰 발급도 하�
 | --- | --- |
 | 앱 키 > JavaScript 키 | `KAKAO_CONFIG.jsKey` (SDK·인가·토큰 교환 모두 사용) |
 | 앱 키 > REST API 키 | 사용하지 않음 (`KAKAO_CONFIG.restKey`에 보관만) |
-| 플랫폼 > Web > 사이트 도메인 | `https://doubdub.github.io` (로컬 테스트 시 `http://localhost:8000`도 추가) |
-| 카카오 로그인 > Redirect URI | `https://doubdub.github.io/soundyard/` — 등록 값과 요청 값이 **정확히** 같아야 함 (`index.html` 없이 디렉터리 주소) |
+| 플랫폼 > Web > 사이트 도메인 | `https://soundyard.co.kr`, `https://www.soundyard.co.kr`, (예전 주소) `https://doubdub.github.io` — 로컬 테스트 시 `http://localhost:8000`도 추가 |
+| 카카오 로그인 > Redirect URI | `https://soundyard.co.kr/`, `https://www.soundyard.co.kr/`, (예전 주소) `https://doubdub.github.io/soundyard/` — 등록 값과 요청 값이 **정확히** 같아야 함 |
 | 카카오 로그인 > 일반 | 카카오 로그인 **활성화 ON** |
 | 카카오 로그인 > 보안 > Client Secret | **사용 안 함** — 켜져 있으면 브라우저의 토큰 요청이 `invalid_client`로 거절됨 |
 | 동의항목 | 카카오계정(닉네임) 사용 — 없으면 닉네임 대신 `카카오 회원`으로 표시 |
