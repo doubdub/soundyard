@@ -463,6 +463,7 @@ const state = {
 };
 
 let currentDetailId = null;
+let listScrollY = 0;
 let pendingIntent = null;
 let modalStack = [];
 let mypageTab = 'wish';
@@ -516,7 +517,9 @@ const els = {
   chatListingPrice: $('#chat-listing-price'),
   chatPeerName: $('#chat-peer-name'),
   chatPeerRole: $('#chat-peer-role'),
-  detailModal: $('#detail-modal'),
+  listView: $('#list-view'),
+  detailView: $('#detail-view'),
+  detailBack: $('#detail-back'),
   sellModal: $('#sell-modal'),
   inquiryModal: $('#inquiry-modal'),
   detailContent: $('#detail-content'),
@@ -661,31 +664,59 @@ function render() {
   syncNav();
 }
 
-/* ------------------------------------------ 모달 ↔ 브라우저 히스토리 연동
-   모달을 열 때마다 히스토리 엔트리를 하나씩 쌓고(syDepth = 열린 모달 개수),
-   안드로이드·브라우저 뒤로가기(popstate)를 누르면 페이지를 벗어나는 대신
-   최상단 모달을 한 단계씩 닫는다.
-   - 화면의 X·←·Escape로 닫을 때는 쌓아 둔 엔트리를 history.go(-n)으로 함께 정리해
-     유령 히스토리가 남지 않게 한다.
+/* ------------------------------------------ 상세 페이지 ↔ 브라우저 히스토리
+   매물 상세는 모달이 아니라 main 안의 별도 화면(#detail-view)으로 그린다.
+   - 상세로 들어가면 주소를 ?item=<id> 로 바꾸고 엔트리를 하나 쌓아,
+     뒤로가기·새로고침·링크 공유가 모두 같은 상세 화면으로 이어지게 한다.
+   - 모달을 열 때도 엔트리를 하나씩 쌓고(syDepth = 열린 모달 개수) 뒤로가기를
+     한 단계씩 닫기로 연결한다. 상세 위에 뜬 모달은 syItem을 물려받아 닫으면
+     보던 상세 화면으로 돌아온다.
+   - 화면의 X·←·Escape로 모달을 닫을 때는 쌓아 둔 엔트리를 history.go(-n)으로
+     함께 정리해 유령 히스토리가 남지 않게 한다.
    - 카카오 리다이렉트 복귀(?code=...) 후의 replaceState는 기존 히스토리 상태를 보존한다. */
 
 const HISTORY_DEPTH_KEY = 'syDepth';
 const HISTORY_STACK_KEY = 'syStack';
+const ROUTE_ITEM_KEY = 'syItem';   /* 이 엔트리가 보여 주는 상세 매물 id (없으면 목록) */
+const ROUTE_FROM_KEY = 'syFrom';   /* 이 상세 엔트리를 목록에서 열었는지('list') */
+const SITE_TITLE = '사운드야드 - 중고 음향기기·악기 거래';
 
 let historyEntryDepth = 0;      /* 지금 위치한 엔트리에 기록된 모달 깊이 */
 let historyTrimScheduled = false;
 let historyRestoring = false;   /* 히스토리 복원 중에는 엔트리를 새로 쌓지 않는다 */
+let currentDetailFrom = '';     /* 지금 상세 엔트리의 syFrom 값 */
 
 function readHistoryDepth(state) {
   return state && Number.isFinite(state[HISTORY_DEPTH_KEY]) ? state[HISTORY_DEPTH_KEY] : 0;
+}
+
+function readHistoryItem(state) {
+  return state && typeof state[ROUTE_ITEM_KEY] === 'string' ? state[ROUTE_ITEM_KEY] : '';
+}
+
+/* 주소창의 ?item= 값 (새로고침·직접 접속 대비) */
+function urlItemId() {
+  try {
+    return new URL(window.location.href).searchParams.get('item') || '';
+  } catch (err) {
+    return '';
+  }
+}
+
+/* 현재 주소에서 ?item= 만 바꾼 경로 (다른 쿼리·해시는 그대로 둔다) */
+function routeUrl(itemId) {
+  const url = new URL(window.location.href);
+  if (itemId) url.searchParams.set('item', itemId);
+  else url.searchParams.delete('item');
+  const query = url.searchParams.toString();
+  return url.pathname + (query ? `?${query}` : '') + url.hash;
 }
 
 /* 되돌아왔을 때 다시 열어 줄 모달 설명 */
 function describeModal(el) {
   if (!el) return null;
   const entry = { modal: el.id || '' };
-  if (el === els.detailModal) entry.detailId = currentDetailId;
-  else if (el === els.chatModal) entry.roomId = activeRoomId;
+  if (el === els.chatModal) entry.roomId = activeRoomId;
   else if (el === els.mypageModal) entry.tab = mypageTab;
   return entry;
 }
@@ -694,14 +725,21 @@ function historyPayload(depth) {
   const payload = {};
   payload[HISTORY_DEPTH_KEY] = depth;
   payload[HISTORY_STACK_KEY] = modalStack.map(describeModal).filter(Boolean);
+  payload[ROUTE_ITEM_KEY] = currentDetailId || '';
+  payload[ROUTE_FROM_KEY] = currentDetailFrom || '';
   return payload;
 }
 
-/* 페이지에 처음 들어왔을 때(카카오 리다이렉트 복귀 포함) 현재 엔트리를 깊이 0으로 맞춘다 */
+/* 페이지에 처음 들어왔을 때(카카오 리다이렉트 복귀 포함) 현재 엔트리를 깊이 0으로 맞춘다.
+   주소에 ?item= 이 있으면 그 엔트리가 상세 화면이라는 것도 함께 기록한다. */
 function initHistoryBase() {
+  const itemId = currentDetailId || '';
   try {
     const state = Object.assign({}, window.history.state || {});
     state[HISTORY_DEPTH_KEY] = 0;
+    state[ROUTE_ITEM_KEY] = itemId;
+    if (itemId) state[ROUTE_FROM_KEY] = '';
+    else delete state[ROUTE_FROM_KEY];
     delete state[HISTORY_STACK_KEY];
     window.history.replaceState(state, '', window.location.href);
   } catch (err) { /* noop */ }
@@ -743,10 +781,6 @@ function scheduleHistoryTrim() {
 function openModalFromHistoryEntry(entry) {
   if (!entry || !entry.modal) return false;
   switch (entry.modal) {
-    case 'detail-modal':
-      if (!entry.detailId) return false;
-      openDetail(entry.detailId);
-      return els.detailModal.classList.contains('is-open');
     case 'chat-modal':
       if (!entry.roomId || !state.chats.some((room) => room.id === entry.roomId)) return false;
       openChatRoom(entry.roomId);
@@ -803,6 +837,25 @@ function applyHistoryState(state) {
     historyEntryDepth = modalStack.length;
     try { window.history.replaceState(historyPayload(historyEntryDepth), '', window.location.href); } catch (err) { /* noop */ }
   }
+
+  /* 목록 ↔ 상세 화면도 엔트리에 맞춰 바꿔 준다 */
+  syncRoute(state);
+}
+
+/* 엔트리가 가리키는 화면(목록/상세)을 그린다. 히스토리는 건드리지 않는다. */
+function syncRoute(state) {
+  const itemId = state ? readHistoryItem(state) : urlItemId();
+  currentDetailFrom = state ? (state[ROUTE_FROM_KEY] || '') : '';
+
+  if (itemId) {
+    if (openDetail(itemId, { fromHistory: true })) return;
+    /* 삭제되었거나 없는 매물: 목록으로 되돌리고 주소를 정리한다 */
+    showListView();
+    try { window.history.replaceState(historyPayload(modalStack.length), '', routeUrl('')); } catch (err) { /* noop */ }
+    return;
+  }
+
+  if (!els.detailView.hidden) showListView();
 }
 
 /* ------------------------------------------------------------------- modals */
@@ -907,18 +960,86 @@ function detailHTML(item) {
     </div>`;
 }
 
-function openDetail(id) {
-  const item = allListings().find((x) => x.id === id);
-  if (!item) return;
+/* ------------------------------------------------------- 목록 ↔ 상세 화면 */
 
-  currentDetailId = id;
-  /* 마이페이지 등 다른 모달 위에서 열면 상세를 그 위에 쌓는다 */
-  const stacked = modalStack.some((m) => m !== els.detailModal);
-  els.detailModal.classList.toggle('is-stacked', stacked);
+function showDetailView(item) {
   els.detailContent.innerHTML = detailHTML(item);
-  openModal(els.detailModal);
+  els.listView.hidden = true;
+  els.detailView.hidden = false;
+  document.title = `${item.title} - 사운드야드`;
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
+function showListView() {
+  const wasDetail = !els.detailView.hidden;
+  currentDetailId = null;
+  currentDetailFrom = '';
+  els.detailView.hidden = true;
+  els.listView.hidden = false;
+  document.title = SITE_TITLE;
+  /* 목록을 보던 위치로 돌아간다 */
+  if (wasDetail) window.scrollTo({ top: listScrollY, behavior: 'auto' });
+}
+
+/* 매물 카드·마이페이지·채팅 등 어디서든 상세 화면으로 이동한다.
+   상세 위에 모달(마이페이지·채팅)이 떠 있었으면 먼저 닫고, 새 히스토리 엔트리를 쌓는다
+   (모달 위에서 넘어온 경우에는 그 엔트리를 상세 화면으로 바꿔 쓴다). */
+function openDetail(id, options) {
+  const item = allListings().find((x) => x.id === id);
+  if (!item) return false;
+
+  const opts = options || {};
+
+  /* 뒤로/앞으로가기·새로고침 복원: 화면만 맞춘다 */
+  if (opts.fromHistory) {
+    const same = currentDetailId === id && !els.detailView.hidden;
+    currentDetailId = id;
+    /* 이미 그 매물을 보고 있으면 다시 그리지 않는다(모달을 닫고 돌아올 때 스크롤이 튀지 않게) */
+    if (!same) showDetailView(item);
+    return true;
+  }
+
+  const hadModals = modalStack.length > 0;
+  /* 모달이 떠 있으면 그 엔트리에 적힌 syItem 이 뒤에 있던 화면(목록/상세)을 알려 준다 */
+  const behindItem = hadModals ? readHistoryItem(window.history.state) : '';
+  const fromList = hadModals ? !behindItem : els.detailView.hidden;
+
+  if (hadModals) {
+    [...modalStack].reverse().forEach((m) => closeModal(m, { fromHistory: true }));
+    historyEntryDepth = 0;
+  }
+
+  if (els.detailView.hidden) listScrollY = window.scrollY;
+
+  currentDetailId = id;
+  currentDetailFrom = fromList ? 'list' : 'detail';
+  showDetailView(item);
+
+  const payload = historyPayload(0);
+  const url = routeUrl(id);
+  try {
+    if (hadModals || !fromList) window.history.replaceState(payload, '', url);
+    else window.history.pushState(payload, '', url);
+    historyEntryDepth = 0;
+  } catch (err) { /* 히스토리 사용이 막힌 환경에서는 화면만 바뀐다 */ }
+  return true;
+}
+
+/* ← 목록으로: 목록에서 들어왔으면 히스토리를 되돌리고,
+   주소로 바로 들어온 상세라면 목록 주소로 바꿔 목록 화면을 보여 준다. */
+function backToList() {
+  if (els.detailView.hidden) return;
+  if (currentDetailFrom === 'list') {
+    try {
+      window.history.back();
+      return;
+    } catch (err) { /* noop */ }
+  }
+  showListView();
+  try { window.history.replaceState(historyPayload(modalStack.length), '', routeUrl('')); } catch (err) { /* noop */ }
+}
+
+/* 같은 매물의 상세 화면을 최신 데이터로 다시 그린다 (찜·조회수 변화) */
 function refreshDetail() {
   if (!currentDetailId) return;
   const item = allListings().find((x) => x.id === currentDetailId);
@@ -1389,9 +1510,8 @@ function openChatListingDetail() {
     return;
   }
 
-  closeModal(els.chatModal);
-  if (els.detailModal.classList.contains('is-open') && currentDetailId === item.id) return;
-  setTimeout(() => openDetail(item.id), 100);
+  /* 채팅 모달을 닫고 해당 매물 상세 화면으로 이동한다 */
+  openDetail(item.id);
 }
 
 /* ------------------------------------------------------------------ delete */
@@ -1419,8 +1539,13 @@ function deleteListing(id) {
 
   if (state.wishlist.delete(id)) writeJSON('sy_wishlist', Array.from(state.wishlist));
 
-  closeModal(els.detailModal);
-  currentDetailId = null;
+  if (currentDetailId === id) {
+    /* 보고 있던 매물을 지웠으면 목록으로 돌아가고 주소도 정리한다 */
+    const depth = modalStack.length;
+    showListView();
+    try { window.history.replaceState(historyPayload(depth), '', routeUrl('')); } catch (err) { /* noop */ }
+    historyEntryDepth = depth;
+  }
   render();
   if (els.mypageModal.classList.contains('is-open')) renderMypage();
   toast('매물이 삭제되었습니다.');
@@ -2084,7 +2209,11 @@ function init() {
 
   buildNav();
 
-  /* 브라우저/안드로이드 뒤로가기를 모달 닫기로 연결한다 */
+  /* 주소의 ?item= 을 먼저 읽어 두면 initHistoryBase가 엔트리를 상세 화면으로 기록한다 */
+  currentDetailId = urlItemId() || null;
+  currentDetailFrom = '';
+
+  /* 브라우저/안드로이드 뒤로가기를 모달 닫기·목록 복귀로 연결한다 */
   initHistoryBase();
   window.addEventListener('popstate', (event) => applyHistoryState(event.state));
   els.sellCategory.insertAdjacentHTML(
@@ -2096,16 +2225,41 @@ function init() {
   syncAdminMode();
   render();
 
+  /* 주소에 ?item= 이 있으면(새로고침·공유 링크) 바로 상세 화면을 연다 */
+  if (currentDetailId) {
+    if (!openDetail(currentDetailId, { fromHistory: true })) {
+      currentDetailId = null;
+      showListView();
+      try { window.history.replaceState(historyPayload(0), '', routeUrl('')); } catch (err) { /* noop */ }
+    }
+  }
+
+  /* 상세 페이지의 ← 목록으로 */
+  els.detailBack.addEventListener('click', backToList);
+
+  /* 로고(사운드야드 홈)를 누르면 상세 페이지에서는 목록으로 돌아온다 */
+  $('.logo').addEventListener('click', (event) => {
+    if (els.detailView.hidden) return;
+    event.preventDefault();
+    backToList();
+    state.category = '전체';
+    state.query = '';
+    els.search.value = '';
+    render();
+  });
+
   /* category nav */
   els.nav.addEventListener('click', (event) => {
     const btn = event.target.closest('.cat-btn');
     if (!btn) return;
+    if (!els.detailView.hidden) backToList();
     state.category = btn.dataset.category;
     render();
   });
 
   /* search */
   els.search.addEventListener('input', (event) => {
+    if (!els.detailView.hidden) backToList();
     state.query = event.target.value;
     render();
   });
@@ -2117,6 +2271,7 @@ function init() {
   $('#search-form').addEventListener('submit', (event) => event.preventDefault());
 
   els.searchClear.addEventListener('click', () => {
+    if (!els.detailView.hidden) backToList();
     state.query = '';
     els.search.value = '';
     els.search.focus();
@@ -2284,6 +2439,7 @@ function init() {
     if (event.key !== 'Escape') return;
     const top = modalStack[modalStack.length - 1];
     if (top) closeModal(top);
+    else if (!els.detailView.hidden) backToList();
   });
 
   /* inert placeholder links */

@@ -626,9 +626,37 @@ img { max-width: 100%; display: block; }
 
 .modal-close:hover { background: var(--bg-soft-2); }
 
-/* ------------------------------------------------------------- detail modal */
+/* -------------------------------------------------------------- detail page */
 
-.detail-panel { max-width: 980px; }
+.detail-view {
+  max-width: 980px;
+  margin: 0 auto;
+  padding-bottom: 52px;
+}
+
+.detail-topbar {
+  display: flex;
+  align-items: center;
+  padding: 16px 0 12px;
+}
+
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 9px 0 5px;
+  margin-left: -5px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+.detail-back:hover {
+  background: var(--bg-soft-2);
+  color: var(--ink);
+}
 
 #detail-content {
   position: relative;
@@ -640,6 +668,10 @@ img { max-width: 100%; display: block; }
     "seller body";
   grid-template-rows: auto auto 1fr;
   align-items: start;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
 }
 
 #detail-content::before {
@@ -1075,8 +1107,6 @@ img { max-width: 100%; display: block; }
 .auth-kakao-note[data-tone="warn"] { color: #8a5a00; }
 
 /* --------------------------------------------------------------- mypage */
-
-.modal.is-stacked { z-index: 110; }
 
 .mypage-panel {
   max-width: 560px;
@@ -1984,6 +2014,10 @@ img { max-width: 100%; display: block; }
     max-height: 92vh;
     border-radius: 14px 14px 0 0;
   }
+
+  .detail-view { padding-bottom: 34px; }
+  .detail-topbar { padding: 12px 0 10px; }
+  .detail-back { font-size: 13.5px; }
 
   #detail-content {
     grid-template-columns: 1fr;
