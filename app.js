@@ -64,308 +64,8 @@ const CATEGORY_IMAGES = {
   [CAT.ETC]: 'assets/etc-rackcase.svg'
 };
 
-const SEED = [
-  {
-    id: 'sy-001',
-    title: 'Neumann TLM 103 콘덴서 마이크 (니켈)',
-    category: CAT.MIC,
-    brand: 'Neumann',
-    price: 1150000,
-    trade: ['직거래', '택배'],
-    region: '서울 마포구',
-    minutesAgo: 12,
-    likes: 41,
-    views: 812,
-    seller: { name: '정오의스튜디오', joined: '2021.03', deals: 41, response: 98 },
-    desc: '개인 보컬 녹음에만 사용했습니다. 그릴 찍힘 없이 깔끔하고 본체 스크래치도 거의 없습니다. 마포구 합정동 직거래 또는 택배 가능합니다.',
-    image: 'assets/mic-tlm103.svg'
-  },
-  {
-    id: 'sy-002',
-    title: 'Neve 1073 SPX 마이크 프리앰프',
-    category: CAT.OUTBOARD,
-    brand: 'AMS Neve',
-    price: 3900000,
-    trade: ['직거래', '택배'],
-    region: '서울 강남구',
-    minutesAgo: 68,
-    likes: 22,
-    views: 504,
-    seller: { name: '아날로그공방', joined: '2020.11', deals: 58, response: 96 },
-    desc: '스튜디오 랙에 고정으로만 사용했습니다. 노브 헤이즈나 채널 노이즈 없이 정상 작동하고, 올해 초 정식 서비스센터에서 점검받았습니다. 강남구 신사동 직거래 선호하고 택배도 가능합니다.',
-    image: 'assets/outboard-neve1073.svg'
-  },
-  {
-    id: 'sy-003',
-    title: 'API 512c 500 시리즈 프리앰프',
-    category: CAT.OUTBOARD,
-    brand: 'API',
-    price: 780000,
-    trade: ['직거래', '택배'],
-    region: '경기 성남시',
-    minutesAgo: 180,
-    likes: 18,
-    views: 377,
-    seller: { name: '랙마스터', joined: '2022.02', deals: 23, response: 94 },
-    desc: '500 시리즈 랙에 꽂아 쓰던 모듈입니다. 페이스에 미세한 기스가 몇 군데 있고 노브 상태는 깔끔합니다. 게인 노이즈나 채널 이상 없습니다. 성남시 분당구 직거래, 택배도 가능합니다.',
-    image: 'assets/outboard-api512.svg'
-  },
-  {
-    id: 'sy-004',
-    title: 'Genelec 8030C 스튜디오 모니터 페어',
-    category: CAT.SPEAKER,
-    brand: 'Genelec',
-    price: 1480000,
-    trade: ['직거래', '택배'],
-    region: '서울 용산구',
-    minutesAgo: 240,
-    likes: 27,
-    views: 691,
-    seller: { name: '모니터링랩', joined: '2021.08', deals: 19, response: 99 },
-    desc: '페어로 스튜디오에서만 사용했습니다. 하우징 변색이나 우퍼 눌림 없이 상태 좋습니다. 용산구 이촌동 직거래 또는 택배 가능하고, 오셔서 시연 후 거래하셔도 됩니다.',
-    image: 'assets/speaker-genelec8030.svg'
-  },
-  {
-    id: 'sy-005',
-    title: 'Yamaha HS8 화이트 스튜디오 모니터 페어',
-    category: CAT.SPEAKER,
-    brand: 'Yamaha',
-    price: 620000,
-    trade: ['직거래', '택배'],
-    region: '경기 구리시',
-    minutesAgo: 1560,
-    likes: 12,
-    views: 205,
-    seller: { name: '구리사운드', joined: '2023.11', deals: 12, response: 95 },
-    desc: '화이트 모델 페어입니다. 홈스튜디오에서 가볍게 사용했고, 우퍼 주변 먼지 정도만 있고 외관 상태 좋습니다. 구리시 갈매동 직거래 가능하고 택배는 착불로 보내드립니다.',
-    image: 'assets/speaker-hs8.svg'
-  },
-  {
-    id: 'sy-006',
-    title: 'Universal Audio Apollo Twin X Duo Heritage Edition',
-    category: CAT.INTERFACE,
-    brand: 'Universal Audio',
-    price: 1290000,
-    trade: ['직거래', '택배'],
-    region: '서울 송파구',
-    minutesAgo: 25,
-    likes: 35,
-    views: 742,
-    seller: { name: '송파레코딩', joined: '2024.01', deals: 31, response: 97 },
-    desc: 'Heritage Edition입니다. 개인 작업실에서 데스크에 고정해 사용했고 페이스 눌림이나 잭 헐거움 없습니다. 플러그인은 등록하지 않은 상태입니다. 송파구 잠실 직거래 또는 택배 가능합니다.',
-    image: 'assets/interface-apollo.svg'
-  },
-  {
-    id: 'sy-007',
-    title: 'RME Babyface Pro FS 오디오 인터페이스',
-    category: CAT.INTERFACE,
-    brand: 'RME',
-    price: 950000,
-    trade: ['직거래', '택배'],
-    region: '대전 유성구',
-    minutesAgo: 2880,
-    likes: 19,
-    views: 463,
-    seller: { name: '대전톤랩', joined: '2022.06', deals: 16, response: 96 },
-    desc: '노트북 작업용으로 사용했습니다. 알루미늄 하우징에 생활 기스가 조금 있고, 노브와 모든 입출력은 정상입니다. 대전 유성구 직거래 또는 택배로 보내드립니다.',
-    image: 'assets/interface-babyface.svg'
-  },
-  {
-    id: 'sy-008',
-    title: 'SSL SiX 데스크톱 콘솔',
-    category: CAT.MIXER,
-    brand: 'Solid State Logic',
-    price: 1750000,
-    trade: ['직거래', '택배'],
-    region: '서울 마포구',
-    minutesAgo: 360,
-    likes: 16,
-    views: 389,
-    seller: { name: '합정뮤직', joined: '2021.10', deals: 27, response: 98 },
-    desc: '홈스튜디오 메인 콘솔로 사용했습니다. 페이더 노이즈 없고 모든 채널 정상 작동합니다. 마포구 서교동 직거래 가능하고 택배는 착불입니다.',
-    image: 'assets/mixer-sslsix.svg'
-  },
-  {
-    id: 'sy-009',
-    title: 'Ableton Live 12 Suite 정품 라이선스 이전',
-    category: CAT.SOFTWARE,
-    brand: 'Ableton',
-    price: 480000,
-    trade: ['직거래'],
-    region: '서울 관악구',
-    minutesAgo: 300,
-    likes: 9,
-    views: 288,
-    seller: { name: '관악비트', joined: '2023.09', deals: 8, response: 92 },
-    desc: 'Ableton Live 12 Suite 정품 라이선스 이전 판매입니다. 제 계정에서 이전 처리 도와드리고, 결제 후 Ableton 지원팀 이전 절차까지 같이 진행합니다. 관악구 봉천동 직거래 또는 원격으로 진행 가능합니다.',
-    image: 'assets/software-ableton.svg'
-  },
-  {
-    id: 'sy-010',
-    title: 'Nord Stage 3 88 스테이지 피아노',
-    category: CAT.KEYBOARD,
-    brand: 'Nord',
-    price: 3200000,
-    trade: ['직거래', '택배'],
-    region: '서울 서초구',
-    minutesAgo: 480,
-    likes: 31,
-    views: 655,
-    seller: { name: '서초키보드', joined: '2022.03', deals: 22, response: 97 },
-    desc: '집에서만 사용해서 건반 헐거움이나 노브 유격 없고 모든 기능 정상입니다. 서초구 반포동 직거래 선호하고 택배는 운송비 별도입니다.',
-    image: 'assets/keyboard-nord.svg'
-  },
-  {
-    id: 'sy-011',
-    title: 'Roland FP-30X 디지털 피아노 (화이트)',
-    category: CAT.KEYBOARD,
-    brand: 'Roland',
-    price: 620000,
-    trade: ['직거래', '택배'],
-    region: '인천 부평구',
-    minutesAgo: 2880,
-    likes: 7,
-    views: 164,
-    seller: { name: '부평피아노', joined: '2024.02', deals: 11, response: 95 },
-    desc: '화이트 모델입니다. 입문용으로 집에서 1년 정도 사용했고 건반과 스피커 모두 정상입니다. 인천 부평구 직거래 가능하고 택배도 됩니다.',
-    image: 'assets/keyboard-fp30x.svg'
-  },
-  {
-    id: 'sy-012',
-    title: 'Fender American Professional II Stratocaster (3-Color Sunburst)',
-    category: CAT.GUITAR,
-    brand: 'Fender',
-    price: 1850000,
-    trade: ['직거래', '택배'],
-    region: '서울 마포구',
-    minutesAgo: 30,
-    likes: 44,
-    views: 1038,
-    seller: { name: '홍대기타', joined: '2022.09', deals: 44, response: 98 },
-    desc: '3-Color Sunburst, 로즈우드 지판입니다. 연주 흔적은 약간 있지만 넥과 프렛 상태 좋고 개조나 수리 이력 없습니다. 마포구 홍대입구 직거래 선호합니다.',
-    image: 'assets/guitar-strat.svg'
-  },
-  {
-    id: 'sy-013',
-    title: 'Fender Player Jazz Bass (Mexican, Sunburst)',
-    category: CAT.BASS,
-    brand: 'Fender',
-    price: 780000,
-    trade: ['직거래', '택배'],
-    region: '경기 수원시',
-    minutesAgo: 1440,
-    likes: 15,
-    views: 342,
-    seller: { name: '수원베이스', joined: '2023.04', deals: 18, response: 96 },
-    desc: '선셋 새틴 마감이고 픽가드에 미세 기스 외에는 깔끔합니다. 넥 휨 없고 프렛 마모 거의 없습니다. 수원시 인계동 직거래 또는 택배 가능합니다.',
-    image: 'assets/bass-jazz.svg'
-  },
-  {
-    id: 'sy-014',
-    title: 'Roland TD-17KVX 전자드럼 세트',
-    category: CAT.DRUM,
-    brand: 'Roland',
-    price: 1050000,
-    trade: ['직거래'],
-    region: '서울 광진구',
-    minutesAgo: 660,
-    likes: 23,
-    views: 517,
-    seller: { name: '광진드럼', joined: '2023.07', deals: 14, response: 95 },
-    desc: '전자드럼 세트입니다. 집에서만 사용했고 패드 감도와 모듈 모두 정상입니다. 부피 때문에 광진구 구의동 직거래만 가능합니다.',
-    image: 'assets/drums-td17.svg'
-  },
-  {
-    id: 'sy-015',
-    title: 'Yamaha YAS-280 알토 색소폰',
-    category: CAT.WIND,
-    brand: 'Yamaha',
-    price: 950000,
-    trade: ['직거래', '택배'],
-    region: '대구 수성구',
-    minutesAgo: 4320,
-    likes: 6,
-    views: 198,
-    seller: { name: '대구관악', joined: '2021.12', deals: 9, response: 93 },
-    desc: '취미로만 불었고 최근에 패드 교체와 오버홀을 받아 상태 좋습니다. 대구 수성구 직거래 또는 택배 가능합니다.',
-    image: 'assets/wind-sax.svg'
-  },
-  {
-    id: 'sy-016',
-    title: 'Yamaha V5SC 4/4 바이올린 세트',
-    category: CAT.STRING,
-    brand: 'Yamaha',
-    price: 320000,
-    trade: ['직거래', '택배'],
-    region: '서울 노원구',
-    minutesAgo: 5760,
-    likes: 4,
-    views: 121,
-    seller: { name: '노원스트링', joined: '2024.03', deals: 6, response: 94 },
-    desc: '학원을 그만두게 되어 판매합니다. 스트링은 기본 상태입니다. 서울 노원구 직거래 또는 택배 가능합니다.',
-    image: 'assets/strings-violin.svg'
-  },
-  {
-    id: 'sy-017',
-    title: 'Strymon BigSky 리버브 페달',
-    category: CAT.PEDAL,
-    brand: 'Strymon',
-    price: 520000,
-    trade: ['직거래', '택배'],
-    region: '서울 마포구',
-    minutesAgo: 15,
-    likes: 38,
-    views: 864,
-    seller: { name: '마포페달', joined: '2023.02', deals: 36, response: 99 },
-    desc: '보드에 올려 집에서만 사용했습니다. 스위치와 노브 정상이고 스크래치 거의 없습니다. 마포구 상수동 직거래 가능하고 택배도 됩니다.',
-    image: 'assets/pedal-bigsky.svg'
-  },
-  {
-    id: 'sy-018',
-    title: '높이조절 원목 스튜디오 데스크 1500 (8U 랙 포함)',
-    category: CAT.FURNITURE,
-    brand: '자작',
-    price: 280000,
-    trade: ['직거래'],
-    region: '경기 하남시',
-    minutesAgo: 2880,
-    likes: 5,
-    views: 143,
-    seller: { name: '하남목공', joined: '2022.11', deals: 13, response: 97 },
-    desc: '높이 조절되는 원목 스튜디오 데스크 1500입니다. 상판은 자작나무 집성목이고 8U 랙 베이와 케이블 트레이가 함께 있습니다. 사용감은 있지만 흔들림 없고 상태 좋습니다. 하남시 미사동에서 직접 가져가실 분만 구합니다.',
-    image: 'assets/furniture-desk.svg'
-  },
-  {
-    id: 'sy-019',
-    title: 'Mogami 2549 XLR 케이블 5m 4본 (Neutrik)',
-    category: CAT.CABLE,
-    brand: 'Mogami',
-    price: 180000,
-    trade: ['직거래', '택배'],
-    region: '서울 성동구',
-    minutesAgo: 420,
-    likes: 11,
-    views: 276,
-    seller: { name: '성동케이블', joined: '2024.05', deals: 21, response: 96 },
-    desc: 'Mogami 2549 케이블 5m 4본입니다. Neutrik XLR 커넥터로 작업해서 사용했고 모두 정상입니다. 커넥터 접점 이상 없습니다. 성동구 성수동 직거래 또는 택배 가능합니다.',
-    image: 'assets/cable-xlr.svg'
-  },
-  {
-    id: 'sy-020',
-    title: 'SKB 8U 랙 케이스 (충격 방지)',
-    category: CAT.ETC,
-    brand: 'SKB',
-    price: 150000,
-    trade: ['직거래'],
-    region: '경기 고양시',
-    minutesAgo: 7200,
-    likes: 3,
-    views: 98,
-    seller: { name: '고양라이브', joined: '2021.05', deals: 17, response: 94 },
-    desc: '8U 랙 케이스입니다. 이동 공연 때 몇 번 사용했습니다. 잠금쇠와 손잡이 모두 정상이고 내부 랙 레일 나사도 구비되어 있습니다. 무게가 있어 고양시 일산동 직거래만 가능합니다.',
-    image: 'assets/etc-rackcase.svg'
-  }
-];
+/* 기본 샘플 매물은 두지 않는다. 목록에는 이 브라우저에서 등록한 매물만 보인다. */
+const SEED = [];
 
 /* --------------------------------------------------------------- seed inquiries */
 
@@ -481,6 +181,11 @@ const els = {
   nav: $('#category-nav'),
   grid: $('#listing-grid'),
   empty: $('#empty-state'),
+  emptyIcon: $('#empty-icon'),
+  emptyTitle: $('#empty-title'),
+  emptyDesc: $('#empty-desc'),
+  emptyAction: $('#empty-action'),
+  filterBar: $('.filter-bar'),
   count: $('#result-count'),
   title: $('#list-title'),
   search: $('#search-input'),
@@ -644,12 +349,41 @@ function cardHTML(item) {
     </article>`;
 }
 
+const EMPTY_ICON_NO_LISTINGS = `
+  <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
+    <path d="M3.6 8.2 12 4l8.4 4.2v7.6L12 20l-8.4-4.2V8.2Z" stroke="#C4C9D0" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M3.6 8.2 12 12.4l8.4-4.2M12 12.4V20" stroke="#C4C9D0" stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>`;
+
+const EMPTY_ICON_NO_RESULTS = `
+  <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
+    <circle cx="11" cy="11" r="7" stroke="#C4C9D0" stroke-width="1.6"/>
+    <path d="M16.5 16.5L21 21" stroke="#C4C9D0" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M8.5 11h5" stroke="#C4C9D0" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`;
+
 function render() {
+  const all = allListings();
   const list = filteredListings();
+  const hasListings = all.length > 0;
 
   els.grid.innerHTML = list.map(cardHTML).join('');
-  els.empty.hidden = list.length > 0;
   els.count.innerHTML = `총 <strong>${list.length}</strong>개`;
+
+  /* 매물이 하나도 없으면 필터는 숨기고 첫 등록을 권한다.
+     매물은 있는데 조건에 맞는 게 없을 때는 검색·필터 안내를 보여 준다. */
+  els.filterBar.hidden = !hasListings;
+  els.empty.hidden = list.length > 0;
+  if (!els.empty.hidden) {
+    els.emptyIcon.innerHTML = hasListings ? EMPTY_ICON_NO_RESULTS : EMPTY_ICON_NO_LISTINGS;
+    els.emptyTitle.textContent = hasListings ? '조건에 맞는 매물이 없습니다' : '등록된 매물이 없습니다';
+    els.emptyDesc.textContent = hasListings
+      ? '검색어나 필터를 바꿔서 다시 찾아보세요.'
+      : '첫 매물을 등록하면 사운드야드에서 바로 보입니다.';
+    els.emptyAction.textContent = hasListings ? '필터 초기화' : '매물 등록하기';
+    els.emptyAction.className = hasListings ? 'btn btn-outline' : 'btn btn-primary';
+    els.emptyAction.dataset.mode = hasListings ? 'reset' : 'sell';
+  }
 
   els.title.textContent = state.category === '전체' ? '전체 매물' : state.category;
 
@@ -2298,7 +2032,11 @@ function init() {
     render();
   });
 
-  $('#empty-reset').addEventListener('click', () => {
+  $('#empty-action').addEventListener('click', (event) => {
+    if (event.currentTarget.dataset.mode === 'sell') {
+      openSell();
+      return;
+    }
     resetAll();
     render();
   });
