@@ -437,14 +437,8 @@ const CHAT_TEXT_MAX = 500;
 const ADMIN_SESSION_KEY = 'sy_admin_session';
 /* 데모용 관리자 비밀번호. 실제 서비스에서는 Cloudflare Workers + D1 인증으로 교체 (README 참고) */
 const ADMIN_PASSWORD = 'admin1234';
-/* 로그인 모달의 '관리자 테스트 로그인'으로 바로 들어가는 데모 관리자 계정 */
-const ADMIN_USER = {
-  id: 'admin',
-  name: '관리자',
-  email: 'admin@soundyard.kr',
-  provider: '관리자 테스트',
-  role: 'admin'
-};
+/* 이 카카오 계정(회원번호)으로 로그인하면 자동으로 관리자 모드가 된다. */
+const ADMIN_KAKAO_IDS = ['5194797990'];
 
 function readAdminSession() {
   try {
@@ -576,14 +570,29 @@ function allListings() {
   return [...state.custom, ...seedListings.filter((item) => !state.deleted.has(item.id))];
 }
 
+function isAdminKakaoId(id) {
+  return ADMIN_KAKAO_IDS.includes(String(id == null ? '' : id).replace(/^kakao-/, ''));
+}
+
 function isAdminUser() {
-  return Boolean(state.user && state.user.role === 'admin');
+  return Boolean(state.user && isAdminKakaoId(state.user.id));
+}
+
+/* 관리자 계정으로 로그인했거나 새로고침으로 복원됐으면 관리자 모드를 켠다. */
+function syncAdminMode() {
+  if (!isAdminUser()) return false;
+  if (!state.admin) {
+    state.admin = true;
+    writeAdminSession(true);
+  }
+  renderInquiries();
+  return true;
 }
 
 /* 관리자는 모든 매물, 일반 회원은 본인이 등록한 매물만 삭제할 수 있다. */
 function canDeleteListing(item) {
   if (!state.user || !item) return false;
-  if (state.user.role === 'admin') return true;
+  if (isAdminUser()) return true;
   return Boolean(item.custom && item.seller && item.seller.name === state.user.name);
 }
 
@@ -1047,7 +1056,7 @@ function renderMypage() {
   els.mypageProfile.classList.toggle('is-admin', admin);
 
   let sub;
-  if (admin) sub = '관리자 테스트 계정 · 문의 게시판 열람 권한';
+  if (admin) sub = '카카오 로그인 · 관리자 모드';
   else if (state.user.demo) sub = '데모 계정 · 실제 카카오 로그인이 아닙니다';
   else sub = `${state.user.provider || '카카오'} 계정으로 로그인${state.user.email ? ` · ${state.user.email}` : ''}`;
   els.mypageSub.textContent = sub;
@@ -1471,6 +1480,7 @@ function renderHeader() {
 function loginUser(user, message) {
   state.user = user;
   writeJSON('sy_user', user);
+  syncAdminMode();
   renderHeader();
 
   const intent = pendingIntent;
@@ -1483,12 +1493,6 @@ function loginUser(user, message) {
   } else if (intent === 'chat' && currentDetailId) {
     setTimeout(() => openChatForListing(currentDetailId), 160);
   }
-}
-
-function loginAsAdmin() {
-  loginUser({ ...ADMIN_USER }, '관리자 계정으로 로그인되었습니다. (테스트)');
-  if (!state.admin) setAdmin(true);
-  else renderInquiries();
 }
 
 function loginWithProvider(provider) {
@@ -1511,10 +1515,7 @@ function logoutUser() {
 
   state.user = null;
   try { localStorage.removeItem('sy_user'); } catch (err) { /* noop */ }
-  if (state.admin) {
-    state.admin = false;
-    writeAdminSession(false);
-  }
+  if (state.admin) setAdmin(false);
 
   renderHeader();
   renderInquiries();
@@ -1738,6 +1739,7 @@ async function completeKakaoLogin() {
   try {
     const token = await requestKakaoToken(code);
     const profile = await requestKakaoProfile(token.access_token);
+    const admin = isAdminKakaoId(profile.id);
     restoreKakaoIntent();
     loginUser(
       {
@@ -1745,7 +1747,7 @@ async function completeKakaoLogin() {
         name: profile.nickname,
         email: profile.email,
         provider: '카카오',
-        role: 'member'
+        role: admin ? 'admin' : 'member'
       },
       `${profile.nickname}님, 카카오 계정으로 로그인되었습니다.`
     );
@@ -2005,7 +2007,7 @@ function renderInquiries() {
 
   els.adminState.textContent = admin
     ? (isAdminUser()
-      ? '관리자 계정으로 로그인됨 · 문의 제목과 내용이 모두 표시됩니다'
+      ? '관리자 모드 · 문의 제목과 내용이 모두 표시됩니다'
       : '관리자 열람 중 · 문의 제목과 내용이 모두 표시됩니다')
     : '일반 이용자 · 문의 내용은 관리자만 열람할 수 있습니다';
   els.adminBar.classList.toggle('is-admin', admin);
@@ -2123,6 +2125,12 @@ function toast(message) {
 /* ---------------------------------------------------------------------- init */
 
 function init() {
+  /* 제거된 '관리자 테스트 로그인' 계정으로 남아 있는 세션은 정리한다 */
+  if (state.user && state.user.id === 'admin') {
+    state.user = null;
+    try { localStorage.removeItem('sy_user'); } catch (err) { /* noop */ }
+  }
+
   buildNav();
 
   /* 브라우저/안드로이드 뒤로가기를 모달 닫기로 연결한다 */
@@ -2134,6 +2142,7 @@ function init() {
   );
 
   renderHeader();
+  syncAdminMode();
   render();
 
   /* category nav */
@@ -2222,7 +2231,6 @@ function init() {
 
   /* auth */
   $('#auth-btn').addEventListener('click', () => showAuth());
-  $('#admin-login').addEventListener('click', loginAsAdmin);
   $('#kakao-login').addEventListener('click', startKakaoLogin);
 
   /* mypage */
